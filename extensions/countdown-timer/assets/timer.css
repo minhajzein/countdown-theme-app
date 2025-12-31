@@ -1,0 +1,4 @@
+/* Timer specific styles if any */
+#countdown-timer-widget {
+    transition: opacity 0.3s ease;
+}

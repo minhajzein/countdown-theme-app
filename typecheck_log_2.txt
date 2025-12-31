@@ -1,0 +1,12 @@
+npm warn Unknown project config "shamefully-hoist". This will stop working in the next major version of npm.
+
+> typecheck
+> react-router typegen && tsc --noEmit
+
+app/models/Timer.ts(28,17): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type '"save"' is not assignable to parameter of type 'RegExp | "createCollection"'.
+app/routes/app.tsx(25,9): error TS2339: Property 's-app-nav' does not exist on type 'JSX.IntrinsicElements'.
+app/routes/app.tsx(28,9): error TS2339: Property 's-app-nav' does not exist on type 'JSX.IntrinsicElements'.
+app/routes/webhooks.app.scopes_update.tsx(11,18): error TS2339: Property 'session' does not exist on type 'typeof import("mongoose")'.
+app/routes/webhooks.app.uninstalled.tsx(13,14): error TS2339: Property 'session' does not exist on type 'typeof import("mongoose")'.

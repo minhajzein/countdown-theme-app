@@ -1,0 +1,112 @@
+{% schema %}
+{
+  "name": "Countdown Timer",
+  "target": "section",
+  "settings": []
+}
+{% endschema %}
+
+<div id="countdown-timer-widget" 
+  data-shop="{{ shop.permanent_domain }}"
+  data-product-id="{{ product.id }}"
+  data-collection-ids="{% for collection in product.collections %}{{ collection.id }}{% unless forloop.last %},{% endunless %}{% endfor %}">
+</div>
+
+<script>
+(function() {
+  const container = document.getElementById('countdown-timer-widget');
+  if (!container) return;
+  
+  const shop = container.dataset.shop;
+  const productId = container.dataset.productId;
+  const collectionIds = container.dataset.collectionIds;
+  
+  // Fetch timer data from the app proxy
+  const API_URL = `/apps/countdown_timer/api/timers?shop=${shop}&productId=${productId}&collectionIds=${collectionIds}`;
+  
+  async function fetchTimers() {
+    try {
+      const response = await fetch(API_URL);
+      if (!response.ok) {
+        console.error('Failed to fetch timers:', response.status);
+        return;
+      }
+      const timers = await response.json();
+      if (timers && timers.length > 0) {
+        renderTimer(timers[0]);
+      }
+    } catch (e) {
+      console.error('Error fetching timers:', e);
+    }
+  }
+  
+  function renderTimer(timer) {
+    const config = timer.designConfig || {};
+    const bgColor = config.backgroundColor || '#000000';
+    const textColor = config.textColor || '#ffffff';
+    const fontSize = config.fontSize || '16px';
+    
+    container.style.cssText = `
+      background-color: ${bgColor};
+      color: ${textColor};
+      font-size: ${fontSize};
+      padding: 20px;
+      text-align: center;
+      margin: 20px 0;
+      border-radius: 8px;
+    `;
+    
+    function updateTimer() {
+      let targetTime;
+      const now = new Date().getTime();
+      
+      if (timer.type === 'FIXED') {
+        targetTime = new Date(timer.endDate).getTime();
+      } else {
+        // Evergreen logic: check localStorage
+        const key = `countdown-evergreen-${timer._id}`;
+        let stored = localStorage.getItem(key);
+        if (!stored) {
+          stored = new Date(now + timer.durationMinutes * 60000).getTime();
+          localStorage.setItem(key, stored);
+        }
+        targetTime = parseInt(stored);
+      }
+      
+      const distance = targetTime - now;
+      
+      if (distance < 0) {
+        container.innerHTML = '<div style="font-weight: bold; font-size: 20px;">⏰ EXPIRED</div>';
+        if (timer.type === 'EVERGREEN') {
+          localStorage.removeItem(`countdown-evergreen-${timer._id}`);
+        }
+        return;
+      }
+      
+      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+      
+      let timeDisplay = '';
+      if (days > 0) {
+        timeDisplay = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+      } else {
+        timeDisplay = `${hours}h ${minutes}m ${seconds}s`;
+      }
+      
+      container.innerHTML = `
+        <div style="font-weight: bold; margin-bottom: 10px; font-size: 1.2em;">${timer.title}</div>
+        <div style="font-family: monospace; font-size: 1.5em; font-weight: bold;">
+          ${timeDisplay}
+        </div>
+      `;
+    }
+    
+    updateTimer();
+    setInterval(updateTimer, 1000);
+  }
+  
+  fetchTimers();
+})();
+</script>

@@ -1,0 +1,15 @@
+{% schema %}
+{
+  "name": "Countdown Timer",
+  "target": "head",
+  "settings": []
+}
+{% endschema %}
+
+{% comment %}
+  This app embed loads the countdown timer JavaScript and CSS globally
+  so it can be used anywhere in the theme via app blocks.
+{% endcomment %}
+
+<script src="{{ 'timer.js' | asset_url }}" defer></script>
+{{ 'timer.css' | asset_url | stylesheet_tag }}
